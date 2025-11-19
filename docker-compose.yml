@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - auth-network
+
+  migrate:
+    image: migrate/migrate:v4.17.1
+    depends_on:
+      - db
+    volumes:
+      - ./migrations:/migrations
+    command: [
+      "-source", "file:///migrations",
+      "-database", "postgres://postgres:postgres@db:5432/postgres?sslmode=disable",
+      "up"
+    ]
+    networks:
+      - auth-network
+networks:
+  auth-network:
+    driver: bridge
