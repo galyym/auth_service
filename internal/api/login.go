@@ -1,11 +1,12 @@
 package api
 
 import (
+	"net/http"
+
 	"github.com/galyym/auth/internal/jwt"
 	"github.com/galyym/auth/internal/model"
 	"github.com/galyym/auth/internal/request"
 	"github.com/gin-gonic/gin"
-	"net/http"
 )
 
 func (a *Api) Login(c *gin.Context) {
@@ -22,11 +23,11 @@ func (a *Api) Login(c *gin.Context) {
 		return
 	}
 
+	roles, err := a.db.GetUserRole(user.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"status": false, "message": "Token not generated"})
+		c.JSON(http.StatusInternalServerError, gin.H{"status": false, "message": "Failed to retrieve user roles", "error": err.Error()})
 		return
 	}
-	roles, err := a.db.GetUserRole(user.ID)
 	if model.HasRole(roles, loginRequest.Role) {
 		token, err := jwt.GenerateJwt(user.Email, user.ID, loginRequest.Role)
 		if err != nil {

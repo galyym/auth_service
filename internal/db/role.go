@@ -19,3 +19,21 @@ func (d *DB) GetUserRole(userId string) ([]model.Role, error) {
 	}
 	return roles, nil
 }
+
+func (d *DB) GetRoles() ([]model.Role, error) {
+	var roles []model.Role
+	rows, err := d.db.Query("SELECT id, name FROM roles")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var role model.Role
+		if err := rows.Scan(&role.ID, &role.Name); err != nil {
+			return nil, err
+		}
+		roles = append(roles, role)
+	}
+	return roles, nil
+}

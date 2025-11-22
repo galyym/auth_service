@@ -21,7 +21,9 @@ func NewRouter(api *api.Api, middleware *Middleware) *gin.Engine {
 
 	router.POST("/login", api.Login)
 	router.POST("/register", api.Register)
-	router.GET("/users", r.middleware.AuthMiddleware(), r.middleware.RoleMiddleware(), api.Users)
+	router.GET("/users", r.middleware.AuthMiddleware(), r.middleware.RoleMiddleware(), api.GetUsers)
+
+	router.GET("/roles", r.middleware.AdminMiddleware(), api.Roles)
 
 	return router
 }
